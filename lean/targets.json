@@ -9,5 +9,33 @@
   "harness_revision": "d1b183641e0034958572fd9d11ea0f424bd7d938",
   "repository": "lean4human/L4H-20261210-235502-95D8-ApollonianSecondAdjacencyEigenvalueLimit",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "Does the second adjacency eigenvalue satisfy\n$$\\lim_{m\\to\\infty}\\frac{\\theta_2(G_m)}{2^{m/2}}=\\sqrt{2}$$\nalong all natural-number stages?",
+          "title": "Second adjacency eigenvalue of inner-face Apollonian networks",
+          "value": "Determine the sharp asymptotic constant for the second ordinary adjacency eigenvalue of the deterministic stages."
+        },
+        "zh": {
+          "statement": "沿全部自然数阶段，第二邻接特征值是否满足\n$$\\lim_{m\\to\\infty}\\frac{\\theta_2(G_m)}{2^{m/2}}=\\sqrt{2}$$\n？",
+          "title": "逐层细分内面的阿波罗网络的第二邻接特征值",
+          "value": "确定这一确定性图序列的第二大普通邻接特征值的精确渐近常数。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Md. Rad Sarar Anando"
+        ],
+        "locator": "Question 516405, first revision, 8C9D6CD5-E3A3-4B25-BDB6-FF5A9A3D3A2B. First question in the final paragraph.",
+        "path": "README.md",
+        "prior_credit": "Md. Rad Sarar Anando posed the limit on MathOverflow. The TrureTuring source note credits the written argument in its issue 24905 discussion. The pinned TrureTuring Theorem 1.1 records the formal proof.",
+        "revision": "aad993e5babc51cf6a570e63ad1efb87e89ad42d",
+        "sha256": "4fde55302d3691b360b5ce538d4fe6f22aff511c03e92d75254b141df6b9f53f"
+      },
+      "state": "preparing",
+      "target_digest": "cb406f1c0fbc65692edcad306f97eb735aa5b2a3029ff7b6c7a7062dd09c44ca"
+    }
+  }
 }
