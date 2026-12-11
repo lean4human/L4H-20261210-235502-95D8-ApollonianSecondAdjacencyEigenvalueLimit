@@ -24,6 +24,30 @@
           "value": "确定这一确定性图序列的第二大普通邻接特征值的精确渐近常数。"
         }
       },
+      "review": {
+        "boundary_cases": "Stage zero is included, with four seed vertices and the specified three inner faces. The exponent divides the real cast of the stage by two, so odd stages have the intended half-integer exponents.",
+        "correspondence": {
+          "conclusion": "The sequence of second largest ordinary adjacency eigenvalues counted with multiplicity, divided by the real power of two with exponent half the stage, converges to the square root of two.",
+          "correspondence": "The ordered Hermitian adjacency eigenvalue at zero-based index one supplies the numerator, and the natural-number atTop filter and real neighborhood supply exactly the limit asked in the post.",
+          "definitions": "The seed vertices form a complete simple graph. The three indexed seed faces involve the central vertex. A successor adds a distinct vertex for each indexed inner face and uses the three replacement corner triples as child faces.",
+          "hypotheses": "All data are determined by the initial embedded graph and the simultaneous inner-face rule. The finite-stage bounds and numerical observations in the original post supply mathematical context.",
+          "reviewer": "site-review-cl_u_gzyk2FdGg-CNn-bbE-nfHbKROT02UKSocqu330",
+          "scope": "The target covers the complete first question in the final paragraph. The last sentence separately asks about the broader spectral pattern of deterministic and random Apollonian networks.",
+          "source_statement": "The first question in the last paragraph of revision one of MathOverflow question 516405 asks for the normalized second adjacency eigenvalue limit of the deterministic inner-face construction."
+        },
+        "dependencies": "The frozen target uses Mathlib finite types, simple graphs, Hermitian adjacency spectra, real exponentiation, and filters. The fixed TrureTuring result is used by the separate proof citation.",
+        "domains": "Stages are natural numbers, stage vertices and faces are finite recursive index types, and the ordinary adjacency matrix, eigenvalues, and limit are over the reals.",
+        "evidence": {
+          "audit_sha256": "d36e1880b0d9f7021ddca1ebd930f9cc75b8c911deb64778b66546d086f92de3",
+          "owner_pull_request": 1,
+          "proposal_sha256": "7fe555297f8eea5451045108b3a9d6fec6393d2afa148fff8e27edbf3fa6cbd8"
+        },
+        "nonvacuity": "Every stage retains all four distinct seed vertices, providing an eigenvalue at index one. The normalizing real power of the positive base two is positive in every stage.",
+        "preparer": "site-publication-aad993e5babc51cf6a570e63ad1efb87e89ad42d",
+        "reviewer": "site-review-cl_u_gzyk2FdGg-CNn-bbE-nfHbKROT02UKSocqu330",
+        "source_sha256": "4fde55302d3691b360b5ce538d4fe6f22aff511c03e92d75254b141df6b9f53f",
+        "target_digest": "cb406f1c0fbc65692edcad306f97eb735aa5b2a3029ff7b6c7a7062dd09c44ca"
+      },
       "source": {
         "authors": [
           "Md. Rad Sarar Anando"
@@ -34,7 +58,7 @@
         "revision": "aad993e5babc51cf6a570e63ad1efb87e89ad42d",
         "sha256": "4fde55302d3691b360b5ce538d4fe6f22aff511c03e92d75254b141df6b9f53f"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "cb406f1c0fbc65692edcad306f97eb735aa5b2a3029ff7b6c7a7062dd09c44ca"
     }
   }
