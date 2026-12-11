@@ -1,0 +1,73 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "The cyclic successor of the last outer index wraps to the first outer index, giving the inner triangle with o, c, and a.",
+      "clause": "seed",
+      "conclusion": "The Lean seed is the complete graph on four vertices with the same three interior corner triples that the planar embedding determines.",
+      "definitions": "The zero-stage vertex type is Fin four, and all distinct pairs are joined. Three seed faces use the central vertex with consecutive outer vertices in cyclic order.",
+      "dependencies": "Fin four supplies the seed vertices, and Fin three supplies the outer indices and the initial interior faces.",
+      "hypotheses": "The labels a, b, and c enclose the distinguished outer region, with o as the fourth vertex in its interior.",
+      "nonvacuity": "Four distinct elements of Fin four realize the labeled seed and the three specified triangular faces.",
+      "quantifiers": "The statement fixes one stage-zero graph with four named vertices and defines its adjacency for every pair of seed vertices.",
+      "scope_and_credit": "This seed corresponds to the first sentence of Anando's original post and sets the embedding convention used at every later stage.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "For the first update there are three new vertices, one in each of the three seed faces. Each child keeps the two corners it inherits.",
+      "clause": "inner-face-recursion",
+      "conclusion": "A new vertex joins exactly the old vertices lying in its own parent face's corner triple, implementing the simultaneous rule.",
+      "definitions": "The right summand represents new vertices. An indexed child replaces one parent corner with its new center and embeds the other two parent corners as old vertices.",
+      "dependencies": "The face and vertex recursions, corner function, and incident predicate together determine all new adjacency relations.",
+      "hypotheses": "The current indexed faces are inner triangles of the preceding stage. The first stage uses the three specified seed faces.",
+      "nonvacuity": "The initial face set has three elements. Taking its product with the three-element index set retains inner faces at each successor step.",
+      "quantifiers": "At every successor step the sum adds one new vertex for each parent inner face, and the child-face product assigns three children to each parent.",
+      "scope_and_credit": "Anando's opening paragraph specifies this deterministic insertion rule for every current inner face.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The outer triangle is already distinguished at stage zero. A same-stage pair of new vertices has no edge in the successor adjacency definition.",
+      "clause": "edge-and-outer-face",
+      "conclusion": "The three outer edges and all other old edges persist. The outer region stays outside the recursively indexed faces and is never subdivided.",
+      "definitions": "The old-old branch reuses adjacency from the preceding stage. Every descendant face comes from an indexed seed inner triangle.",
+      "dependencies": "The seed corner triples, child-face construction, and recursive adjacency clauses determine this behavior directly.",
+      "hypotheses": "The seed names a distinguished outer triangle whose corners are indices zero, one, and two. The rule subdivides the indexed inner faces.",
+      "nonvacuity": "The old-vertex sum injection preserves the four distinct seeds and keeps the outer edges available at each stage.",
+      "quantifiers": "The old-old adjacency branch applies to every pair of old vertices at every successor stage. The face recursion applies to every current inner face.",
+      "scope_and_credit": "Anando explicitly holds the outer face fixed. The retained old edges are the edges of the previous graph in his face-insertion construction.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The complete seed graph already has four eigenvalues counting multiplicities, so the same index is defined at stage zero.",
+      "clause": "ordered-ordinary-spectrum",
+      "conclusion": "Index one in the zero-based enumeration is precisely the second largest adjacency eigenvalue, even when it is equal to an adjacent entry.",
+      "definitions": "The real ordinary adjacency matrix is Hermitian because the graph is simple and undirected. The decreasing eigenvalues enumeration counts multiplicities.",
+      "dependencies": "The graph and its decidable adjacency supply the ordinary real adjacency matrix. Mathlib supplies its Hermitian ordered eigenvalues.",
+      "hypotheses": "The graph is finite and unweighted by construction. Its four embedded seed vertices give the bound needed for the spectral index.",
+      "nonvacuity": "The injective embedding of the four seed vertices establishes the cardinality lower bound used to construct the index.",
+      "quantifiers": "For every natural stage the spectrum is a finite list indexed by the size of the vertex type, and the second entry is defined for every such stage.",
+      "scope_and_credit": "Anando orders the adjacency eigenvalues in decreasing order. The frozen text makes the standard multiplicity convention explicit.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Stage zero has denominator one. Odd stages have half-integer exponents, and there is one limit across the full sequence.",
+      "clause": "full-natural-stage-limit",
+      "conclusion": "The limit of the second ordinary adjacency eigenvalue divided by the indicated real power of two is the square root of two.",
+      "definitions": "The exponent is the real cast of the natural stage divided by two, and convergence means entering every neighborhood of the positive square root of two.",
+      "dependencies": "The proposition uses Mathlib real powers, square roots, and filter convergence. The pinned upstream declaration proves the matching limit proposition.",
+      "hypotheses": "The target uses the fixed deterministic graph sequence and adds no estimate, degree assumption, or spectral assumption from the post's finite discussion.",
+      "nonvacuity": "The spectral entry exists at every stage and the real power of two is everywhere positive, so the quotient is defined as a real number.",
+      "quantifiers": "The sequence is indexed by the full natural-number type and converges along its atTop filter. Every odd and even stage is included.",
+      "scope_and_credit": "This is the full first question in Anando's last paragraph. The pinned TrureTuring theorem supplies a positive proof of that precise question.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "7fe555297f8eea5451045108b3a9d6fec6393d2afa148fff8e27edbf3fa6cbd8",
+  "repository": "lean4human/L4H-20261210-235502-95D8-ApollonianSecondAdjacencyEigenvalueLimit",
+  "reviewer_operation": "site-review-cl_u_gzyk2FdGg-CNn-bbE-nfHbKROT02UKSocqu330",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "Revision one of MathOverflow question 516405 supplies the seed graph, inner-face recursion, ordered adjacency eigenvalues, and the full normalized second eigenvalue limit as the first question of the final paragraph. The frozen README and Lean clauses account for each of those parts. The post gives its limsup question as an equivalent form using the preceding lower bound. Its finite estimates, numerical observations, and final broader spectral-pattern question are recorded in the source evidence as context and a separate follow-up.",
+  "source_digest": "4fde55302d3691b360b5ce538d4fe6f22aff511c03e92d75254b141df6b9f53f",
+  "target_id": "proposition"
+}

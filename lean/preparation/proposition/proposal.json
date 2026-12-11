@@ -1,0 +1,99 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Start with plane $G_0=K_4$ with outer triangle $abc$ and interior vertex $o$.",
+      "id": "seed",
+      "lean_fragment": "/- The three initial interior faces are (o,a,b), (o,b,c), and (o,c,a).\n   Seed indices 0, 1, 2, and 3 denote a, b, c, and o.\n   Adapted from Md. Rad Sarar Anando, MathOverflow 516405, revision 1,\n   and the corresponding TrureTuring graph construction. -/\n\n/-- An inner face at the indicated stage. Each child is indexed by its omitted corner. -/\nabbrev ApollonianFace : ℕ → Type\n  | 0 => Fin 3\n  | n + 1 => ApollonianFace n × Fin 3\n\n/-- Old vertices persist, and a distinct new vertex is inserted in each inner face. -/\nabbrev ApollonianVertex : ℕ → Type\n  | 0 => Fin 4\n  | n + 1 => ApollonianVertex n ⊕ ApollonianFace n\n\ninstance apollonianFaceFintype : (n : ℕ) → Fintype (ApollonianFace n)\n  | 0 => inferInstanceAs (Fintype (Fin 3))\n  | n + 1 => @instFintypeProd _ _ (apollonianFaceFintype n) inferInstance\n\ninstance apollonianFaceDecidableEq : (n : ℕ) → DecidableEq (ApollonianFace n)\n  | 0 => inferInstanceAs (DecidableEq (Fin 3))\n  | n + 1 => by\n    letI := apollonianFaceDecidableEq n\n    exact inferInstanceAs (DecidableEq (ApollonianFace n × Fin 3))\n\ninstance apollonianVertexFintype : (n : ℕ) → Fintype (ApollonianVertex n)\n  | 0 => inferInstanceAs (Fintype (Fin 4))\n  | n + 1 => by\n    letI := apollonianVertexFintype n\n    exact inferInstanceAs (Fintype (ApollonianVertex n ⊕ ApollonianFace n))\n\ninstance apollonianVertexDecidableEq : (n : ℕ) → DecidableEq (ApollonianVertex n)\n  | 0 => inferInstanceAs (DecidableEq (Fin 4))\n  | n + 1 => by\n    letI := apollonianVertexDecidableEq n\n    exact inferInstanceAs (DecidableEq (ApollonianVertex n ⊕ ApollonianFace n))\n\n/-- The three corners of every inner face. A child replaces its omitted corner by its centre. -/\ndef apollonianCorner : (n : ℕ) → ApollonianFace n → Fin 3 → ApollonianVertex n\n  | 0, f, i => if i = 0 then 3 else if i = 1 then f.castSucc else (f + 1).castSucc\n  | n + 1, (f, i), j => if j = i then Sum.inr f else Sum.inl (apollonianCorner n f j)\n\n/-- Membership in the actual corner triple. -/\ndef ApollonianIncident (n : ℕ) (f : ApollonianFace n) (v : ApollonianVertex n) : Prop := ∃ i, apollonianCorner n f i = v\n\ninstance apollonianIncidentDecidable (n : ℕ) (f : ApollonianFace n) (v : ApollonianVertex n) :\n    Decidable (ApollonianIncident n f v) := inferInstanceAs (Decidable (∃ i, apollonianCorner n f i = v))\n\n/-- Unweighted adjacency retains old edges and joins each new vertex to its three corners. -/\ndef apollonianAdjacent : (n : ℕ) → ApollonianVertex n → ApollonianVertex n → Prop\n  | 0, u, v => u ≠ v\n  | n + 1, Sum.inl u, Sum.inl v => apollonianAdjacent n u v\n  | n + 1, Sum.inl u, Sum.inr f => ApollonianIncident n f u\n  | n + 1, Sum.inr f, Sum.inl v => ApollonianIncident n f v\n  | _ + 1, Sum.inr _, Sum.inr _ => False",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "At each step, insert one vertex in each current inner triangular face and join it to that face's three corners.",
+      "id": "inner-face-recursion",
+      "lean_fragment": "abbrev ApollonianFace : ℕ → Type\n  | 0 => Fin 3\n  | n + 1 => ApollonianFace n × Fin 3\n\n/-- Old vertices persist, and a distinct new vertex is inserted in each inner face. -/\nabbrev ApollonianVertex : ℕ → Type\n  | 0 => Fin 4\n  | n + 1 => ApollonianVertex n ⊕ ApollonianFace n\n\ninstance apollonianFaceFintype : (n : ℕ) → Fintype (ApollonianFace n)\n  | 0 => inferInstanceAs (Fintype (Fin 3))\n  | n + 1 => @instFintypeProd _ _ (apollonianFaceFintype n) inferInstance\n\ninstance apollonianFaceDecidableEq : (n : ℕ) → DecidableEq (ApollonianFace n)\n  | 0 => inferInstanceAs (DecidableEq (Fin 3))\n  | n + 1 => by\n    letI := apollonianFaceDecidableEq n\n    exact inferInstanceAs (DecidableEq (ApollonianFace n × Fin 3))\n\ninstance apollonianVertexFintype : (n : ℕ) → Fintype (ApollonianVertex n)\n  | 0 => inferInstanceAs (Fintype (Fin 4))\n  | n + 1 => by\n    letI := apollonianVertexFintype n\n    exact inferInstanceAs (Fintype (ApollonianVertex n ⊕ ApollonianFace n))\n\ninstance apollonianVertexDecidableEq : (n : ℕ) → DecidableEq (ApollonianVertex n)\n  | 0 => inferInstanceAs (DecidableEq (Fin 4))\n  | n + 1 => by\n    letI := apollonianVertexDecidableEq n\n    exact inferInstanceAs (DecidableEq (ApollonianVertex n ⊕ ApollonianFace n))\n\n/-- The three corners of every inner face. A child replaces its omitted corner by its centre. -/\ndef apollonianCorner : (n : ℕ) → ApollonianFace n → Fin 3 → ApollonianVertex n\n  | 0, f, i => if i = 0 then 3 else if i = 1 then f.castSucc else (f + 1).castSucc\n  | n + 1, (f, i), j => if j = i then Sum.inr f else Sum.inl (apollonianCorner n f j)\n\n/-- Membership in the actual corner triple. -/\ndef ApollonianIncident (n : ℕ) (f : ApollonianFace n) (v : ApollonianVertex n) : Prop := ∃ i, apollonianCorner n f i = v\n\ninstance apollonianIncidentDecidable (n : ℕ) (f : ApollonianFace n) (v : ApollonianVertex n) :\n    Decidable (ApollonianIncident n f v) := inferInstanceAs (Decidable (∃ i, apollonianCorner n f i = v))\n\n/-- Unweighted adjacency retains old edges and joins each new vertex to its three corners. -/\ndef apollonianAdjacent : (n : ℕ) → ApollonianVertex n → ApollonianVertex n → Prop\n  | 0, u, v => u ≠ v\n  | n + 1, Sum.inl u, Sum.inl v => apollonianAdjacent n u v\n  | n + 1, Sum.inl u, Sum.inr f => ApollonianIncident n f u\n  | n + 1, Sum.inr f, Sum.inl v => ApollonianIncident n f v",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Keep every old edge and keep the outer face $abc$ fixed.",
+      "id": "edge-and-outer-face",
+      "lean_fragment": "def apollonianCorner : (n : ℕ) → ApollonianFace n → Fin 3 → ApollonianVertex n\n  | 0, f, i => if i = 0 then 3 else if i = 1 then f.castSucc else (f + 1).castSucc\n  | n + 1, (f, i), j => if j = i then Sum.inr f else Sum.inl (apollonianCorner n f j)\n\n/-- Membership in the actual corner triple. -/\ndef ApollonianIncident (n : ℕ) (f : ApollonianFace n) (v : ApollonianVertex n) : Prop := ∃ i, apollonianCorner n f i = v\n\ninstance apollonianIncidentDecidable (n : ℕ) (f : ApollonianFace n) (v : ApollonianVertex n) :\n    Decidable (ApollonianIncident n f v) := inferInstanceAs (Decidable (∃ i, apollonianCorner n f i = v))\n\n/-- Unweighted adjacency retains old edges and joins each new vertex to its three corners. -/\ndef apollonianAdjacent : (n : ℕ) → ApollonianVertex n → ApollonianVertex n → Prop\n  | 0, u, v => u ≠ v\n  | n + 1, Sum.inl u, Sum.inl v => apollonianAdjacent n u v\n  | n + 1, Sum.inl u, Sum.inr f => ApollonianIncident n f u\n  | n + 1, Sum.inr f, Sum.inl v => ApollonianIncident n f v\n  | _ + 1, Sum.inr _, Sum.inr _ => False",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "List the real eigenvalues of the ordinary unweighted adjacency matrix as $\\theta_1(G_m)\\ge\\theta_2(G_m)\\ge\\cdots$, with multiplicity.",
+      "id": "ordered-ordinary-spectrum",
+      "lean_fragment": "private theorem apollonian_card_vertex_ge_four (n : ℕ) : 4 ≤ Fintype.card (ApollonianVertex n) := by\n  simpa using Fintype.card_le_of_injective (apollonianSeed n) (apollonianSeed_injective n)\n\n/-- The zero-based index one, with its bound supplied by the persistent seed vertices. -/\nprivate def apollonianSecondIndex (n : ℕ) : Fin (Fintype.card (ApollonianVertex n)) :=\n  ⟨1, lt_of_lt_of_le (by decide : 1 < 4) (apollonian_card_vertex_ge_four n)⟩\n\n/-- The second largest real eigenvalue of ordinary adjacency, counting multiplicity. -/\nprivate noncomputable def apollonianSecondEigenvalue (n : ℕ) : ℝ :=\n  ((apollonianGraph n).isHermitian_adjMatrix ℝ).eigenvalues₀ (apollonianSecondIndex n)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Does the second adjacency eigenvalue satisfy\n$$\\lim_{m\\to\\infty}\\frac{\\theta_2(G_m)}{2^{m/2}}=\\sqrt{2}$$\nalong all natural-number stages?",
+      "id": "full-natural-stage-limit",
+      "lean_fragment": "def wishpool_target_prop : Prop :=\n  Filter.Tendsto (fun n : ℕ => apollonianSecondEigenvalue n / (2 : ℝ) ^ ((n : ℝ) / 2))\n    Filter.atTop (nhds (Real.sqrt 2))",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-aad993e5babc51cf6a570e63ad1efb87e89ad42d",
+  "reading": {
+    "en": {
+      "contribution": "The formal statement defines the deterministic graph sequence from the embedded complete graph on four vertices and asks whether the second largest adjacency eigenvalue, divided by two raised to half the stage number, tends to the square root of two through all natural stages.",
+      "credit": "Md. Rad Sarar Anando posed this question in the first revision of MathOverflow question 516405. The pinned TrureTuring source note credits the written argument in issue 24905. TrureTuring records the corresponding formal proof as Theorem 1.1.",
+      "motivation": "The graph grows by subdividing every inner triangular face at each stage. The question asks for the exact constant governing the growth of its second largest ordinary adjacency eigenvalue.",
+      "statement": "Does the second adjacency eigenvalue satisfy\n$$\\lim_{m\\to\\infty}\\frac{\\theta_2(G_m)}{2^{m/2}}=\\sqrt{2}$$\nalong all natural-number stages?",
+      "title": "Second adjacency eigenvalue of inner-face Apollonian networks"
+    },
+    "zh": {
+      "contribution": "形式化从指定外面的四顶点完全图出发，定义每个自然数阶段的有限简单图，并询问第二大邻接特征值除以二的阶段数一半次幂后，是否趋于二的平方根。",
+      "credit": "原问题由 Md. Rad Sarar Anando 在 MathOverflow 第 516405 号问题的首版提出。固定版本的 TrureTuring 源注记将书面论证归功于第 24905 号议题的讨论，TrureTuring 定理 1.1 记录了对应的形式化证明。",
+      "motivation": "逐层细分所有内三角面会得到一个确定性图序列。原题要求确定第二大普通邻接特征值的精确渐近常数。",
+      "statement": "沿全部自然数阶段，第二邻接特征值是否满足\n$$\\lim_{m\\to\\infty}\\frac{\\theta_2(G_m)}{2^{m/2}}=\\sqrt{2}$$\n？",
+      "title": "逐层细分内面的阿波罗网络的第二邻接特征值"
+    }
+  },
+  "repository": "lean4human/L4H-20261210-235502-95D8-ApollonianSecondAdjacencyEigenvalueLimit",
+  "review_scope": {
+    "boundary_cases": "Stage zero is included, with four seed vertices and the specified three inner faces. The exponent divides the real cast of the stage by two, so odd stages have the intended half-integer exponents.",
+    "correspondence": {
+      "conclusion": "The sequence of second largest ordinary adjacency eigenvalues counted with multiplicity, divided by the real power of two with exponent half the stage, converges to the square root of two.",
+      "correspondence": "The ordered Hermitian adjacency eigenvalue at zero-based index one supplies the numerator, and the natural-number atTop filter and real neighborhood supply exactly the limit asked in the post.",
+      "definitions": "The seed vertices form a complete simple graph. The three indexed seed faces involve the central vertex. A successor adds a distinct vertex for each indexed inner face and uses the three replacement corner triples as child faces.",
+      "hypotheses": "All data are determined by the initial embedded graph and the simultaneous inner-face rule. The finite-stage bounds and numerical observations in the original post supply mathematical context.",
+      "reviewer": "site-review-cl_u_gzyk2FdGg-CNn-bbE-nfHbKROT02UKSocqu330",
+      "scope": "The target covers the complete first question in the final paragraph. The last sentence separately asks about the broader spectral pattern of deterministic and random Apollonian networks.",
+      "source_statement": "The first question in the last paragraph of revision one of MathOverflow question 516405 asks for the normalized second adjacency eigenvalue limit of the deterministic inner-face construction."
+    },
+    "dependencies": "The frozen target uses Mathlib finite types, simple graphs, Hermitian adjacency spectra, real exponentiation, and filters. The fixed TrureTuring result is used by the separate proof citation.",
+    "domains": "Stages are natural numbers, stage vertices and faces are finite recursive index types, and the ordinary adjacency matrix, eigenvalues, and limit are over the reals.",
+    "nonvacuity": "Every stage retains all four distinct seed vertices, providing an eigenvalue at index one. The normalizing real power of the positive base two is positive in every stage.",
+    "preparer": "site-publication-aad993e5babc51cf6a570e63ad1efb87e89ad42d",
+    "reviewer": "site-review-cl_u_gzyk2FdGg-CNn-bbE-nfHbKROT02UKSocqu330",
+    "source_sha256": "4fde55302d3691b360b5ce538d4fe6f22aff511c03e92d75254b141df6b9f53f",
+    "target_digest": "cb406f1c0fbc65692edcad306f97eb735aa5b2a3029ff7b6c7a7062dd09c44ca"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Md. Rad Sarar Anando"
+    ],
+    "locator": "Question 516405, first revision, 8C9D6CD5-E3A3-4B25-BDB6-FF5A9A3D3A2B. First question in the final paragraph.",
+    "path": "README.md",
+    "prior_credit": "Md. Rad Sarar Anando posed the limit on MathOverflow. The TrureTuring source note credits the written argument in its issue 24905 discussion. The pinned TrureTuring Theorem 1.1 records the formal proof.",
+    "revision": "aad993e5babc51cf6a570e63ad1efb87e89ad42d",
+    "sha256": "4fde55302d3691b360b5ce538d4fe6f22aff511c03e92d75254b141df6b9f53f"
+  },
+  "source_digest": "4fde55302d3691b360b5ce538d4fe6f22aff511c03e92d75254b141df6b9f53f",
+  "sources": {
+    "README.md": {
+      "sha256": "4fde55302d3691b360b5ce538d4fe6f22aff511c03e92d75254b141df6b9f53f"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\n/- The three initial interior faces are (o,a,b), (o,b,c), and (o,c,a).\n   Seed indices 0, 1, 2, and 3 denote a, b, c, and o.\n   Adapted from Md. Rad Sarar Anando, MathOverflow 516405, revision 1,\n   and the corresponding TrureTuring graph construction. -/\n\n/-- An inner face at the indicated stage. Each child is indexed by its omitted corner. -/\nabbrev ApollonianFace : ℕ → Type\n  | 0 => Fin 3\n  | n + 1 => ApollonianFace n × Fin 3\n\n/-- Old vertices persist, and a distinct new vertex is inserted in each inner face. -/\nabbrev ApollonianVertex : ℕ → Type\n  | 0 => Fin 4\n  | n + 1 => ApollonianVertex n ⊕ ApollonianFace n\n\ninstance apollonianFaceFintype : (n : ℕ) → Fintype (ApollonianFace n)\n  | 0 => inferInstanceAs (Fintype (Fin 3))\n  | n + 1 => @instFintypeProd _ _ (apollonianFaceFintype n) inferInstance\n\ninstance apollonianFaceDecidableEq : (n : ℕ) → DecidableEq (ApollonianFace n)\n  | 0 => inferInstanceAs (DecidableEq (Fin 3))\n  | n + 1 => by\n    letI := apollonianFaceDecidableEq n\n    exact inferInstanceAs (DecidableEq (ApollonianFace n × Fin 3))\n\ninstance apollonianVertexFintype : (n : ℕ) → Fintype (ApollonianVertex n)\n  | 0 => inferInstanceAs (Fintype (Fin 4))\n  | n + 1 => by\n    letI := apollonianVertexFintype n\n    exact inferInstanceAs (Fintype (ApollonianVertex n ⊕ ApollonianFace n))\n\ninstance apollonianVertexDecidableEq : (n : ℕ) → DecidableEq (ApollonianVertex n)\n  | 0 => inferInstanceAs (DecidableEq (Fin 4))\n  | n + 1 => by\n    letI := apollonianVertexDecidableEq n\n    exact inferInstanceAs (DecidableEq (ApollonianVertex n ⊕ ApollonianFace n))\n\n/-- The three corners of every inner face. A child replaces its omitted corner by its centre. -/\ndef apollonianCorner : (n : ℕ) → ApollonianFace n → Fin 3 → ApollonianVertex n\n  | 0, f, i => if i = 0 then 3 else if i = 1 then f.castSucc else (f + 1).castSucc\n  | n + 1, (f, i), j => if j = i then Sum.inr f else Sum.inl (apollonianCorner n f j)\n\n/-- Membership in the actual corner triple. -/\ndef ApollonianIncident (n : ℕ) (f : ApollonianFace n) (v : ApollonianVertex n) : Prop := ∃ i, apollonianCorner n f i = v\n\ninstance apollonianIncidentDecidable (n : ℕ) (f : ApollonianFace n) (v : ApollonianVertex n) :\n    Decidable (ApollonianIncident n f v) := inferInstanceAs (Decidable (∃ i, apollonianCorner n f i = v))\n\n/-- Unweighted adjacency retains old edges and joins each new vertex to its three corners. -/\ndef apollonianAdjacent : (n : ℕ) → ApollonianVertex n → ApollonianVertex n → Prop\n  | 0, u, v => u ≠ v\n  | n + 1, Sum.inl u, Sum.inl v => apollonianAdjacent n u v\n  | n + 1, Sum.inl u, Sum.inr f => ApollonianIncident n f u\n  | n + 1, Sum.inr f, Sum.inl v => ApollonianIncident n f v\n  | _ + 1, Sum.inr _, Sum.inr _ => False\n\ninstance apollonianAdjacentDecidable : (n : ℕ) → DecidableRel (apollonianAdjacent n)\n  | 0 => inferInstanceAs (DecidableRel fun u v : Fin 4 => u ≠ v)\n  | n + 1 => fun u v => by\n    cases u <;> cases v <;> simp only [apollonianAdjacent]\n    · exact apollonianAdjacentDecidable n _ _\n    all_goals infer_instance\n\n/-- The finite simple graph obtained by simultaneous subdivision of inner faces only. -/\ndef apollonianGraph (n : ℕ) : SimpleGraph (ApollonianVertex n) where\n  Adj := apollonianAdjacent n\n  symm := ⟨by\n    induction n with\n    | zero => exact fun _ _ => Ne.symm\n    | succ n ih => intro u v; cases u <;> cases v <;> simp_all [apollonianAdjacent]⟩\n  loopless := ⟨by\n    induction n with\n    | zero => intro u; exact not_not_intro rfl\n    | succ n ih => intro u; cases u <;> simp_all [apollonianAdjacent]⟩\n\ninstance apollonianGraphDecidable (n : ℕ) : DecidableRel (apollonianGraph n).Adj := apollonianAdjacentDecidable n\n\n/-- The seed vertices are retained by the canonical old-vertex inclusions. -/\ndef apollonianSeed : (n : ℕ) → Fin 4 → ApollonianVertex n\n  | 0, v => v\n  | n + 1, v => Sum.inl (apollonianSeed n v)\n\nprivate theorem apollonianSeed_injective (n : ℕ) : Function.Injective (apollonianSeed n) := by\n  induction n with\n  | zero => exact Function.injective_id\n  | succ n ih => exact Sum.inl_injective.comp ih\n\n/-- The finite vertex set contains all four distinct seed vertices. -/\nprivate theorem apollonian_card_vertex_ge_four (n : ℕ) : 4 ≤ Fintype.card (ApollonianVertex n) := by\n  simpa using Fintype.card_le_of_injective (apollonianSeed n) (apollonianSeed_injective n)\n\n/-- The zero-based index one, with its bound supplied by the persistent seed vertices. -/\nprivate def apollonianSecondIndex (n : ℕ) : Fin (Fintype.card (ApollonianVertex n)) :=\n  ⟨1, lt_of_lt_of_le (by decide : 1 < 4) (apollonian_card_vertex_ge_four n)⟩\n\n/-- The second largest real eigenvalue of ordinary adjacency, counting multiplicity. -/\nprivate noncomputable def apollonianSecondEigenvalue (n : ℕ) : ℝ :=\n  ((apollonianGraph n).isHermitian_adjMatrix ℝ).eigenvalues₀ (apollonianSecondIndex n)\n\ndef wishpool_target_prop : Prop :=\n  Filter.Tendsto (fun n : ℕ => apollonianSecondEigenvalue n / (2 : ℝ) ^ ((n : ℝ) / 2))\n    Filter.atTop (nhds (Real.sqrt 2))\n",
+    "state": "preparing",
+    "target_digest": "cb406f1c0fbc65692edcad306f97eb735aa5b2a3029ff7b6c7a7062dd09c44ca"
+  },
+  "target_id": "proposition"
+}
