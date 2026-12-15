@@ -4,8 +4,6 @@ import D5.S3.Combinatorics.Apollonian.SecondEigenvalueLimit
 
 open D5.S3.Combinatorics.Apollonian.InnerFaceStages
 
-namespace ApollonianProof
-
 private def faceEquiv : (n : ℕ) → ApollonianFace n ≃ Face n
   | 0 => Equiv.refl _
   | n + 1 => Equiv.prodCongr (faceEquiv n) (Equiv.refl _)
@@ -95,17 +93,14 @@ private theorem secondEigenvalue_eq (n : ℕ) :
   simp only [List.getElem?_ofFn, dif_pos hTargetBound, dif_pos hUpstreamBound] at hAtOne
   exact Option.some.inj hAtOne.symm
 
-end ApollonianProof
-
 theorem wishpool_solution : wishpool_target_prop := by
   change Filter.Tendsto
     (fun n : ℕ =>
       ((apollonianGraph n).isHermitian_adjMatrix ℝ).eigenvalues₀
-        (ApollonianProof.targetIndex n) / (2 : ℝ) ^ ((n : ℝ) / 2))
+        (targetIndex n) / (2 : ℝ) ^ ((n : ℝ) / 2))
     Filter.atTop (nhds (Real.sqrt 2))
   have hLimit := D5.S3.Combinatorics.Apollonian.SecondEigenvalueLimit.result
   unfold limitClaim at hLimit
-  refine Filter.Tendsto.congr ?_ hLimit
-  intro n
-  exact congrArg (fun x : ℝ => x / (2 : ℝ) ^ ((n : ℝ) / 2))
-    (ApollonianProof.secondEigenvalue_eq n)
+  exact Filter.Tendsto.congr
+    (fun n => congrArg (fun x : ℝ => x / (2 : ℝ) ^ ((n : ℝ) / 2))
+      (secondEigenvalue_eq n)) hLimit
